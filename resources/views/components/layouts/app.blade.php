@@ -1,20 +1,25 @@
-@props([
-    'title' => config('app.name'),
-])
-
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <title>{{ $title }}</title>
-
+    <title>{{ $title }} | {{ config('app.name') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-gray-100 text-gray-900">
-    {{ $slot }}
+<body class="min-h-dvh flex flex-col bg-slate-50 text-slate-600">
+
+    <x-layouts.header />
+
+    <main class="w-full max-w-7xl mx-auto p-4 flex-1">
+        <x-layouts.alert />
+        {{ $slot }}
+    </main>
+
+    <x-layouts.footer />
+
 </body>
+
 </html>
