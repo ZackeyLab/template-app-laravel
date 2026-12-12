@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'manager' => [
+        'url' => env('MANAGER_URL'),
+        'api_key' => env('MANAGER_API_KEY'),
+    ],
+
 ];
