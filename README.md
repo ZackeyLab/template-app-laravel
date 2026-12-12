@@ -43,22 +43,26 @@ cp .env.example .env
 |設定項目|開発環境|本番環境|
 |:-|:-|:-|
 |BIND_IP|127.0.0.1|0.0.0.0|
-|APP_PORT|8001～8999|8001～8999|
 |RESTART_POLICY|no|unless-stopped|
 |APP_ENV|local|production|
 |APP_DEBUG|true|false|
-|APP_URL|http://${BIND_IP}:${APP_PORT}|公開URL|
+|APP_URL|ローカルURL|公開URL|
 |LOG_LEVEL|debug|error|
 
-データベースやメールを使用する場合は、接続情報を設定する。
+データベースの接続情報及び初期管理者アカウントを設定する。
+メールを使用する場合は、メールの接続情報も設定する。
 
-### 2. コンテナのビルド・起動
+### 2. データベースの作成
+
+DatabaseServerに接続し、`DB_DATABASE` に指定したデータベースを作成する。
+
+### 3. コンテナのビルド・起動
 
 ```bash
 docker compose up -d --build
 ```
 
-### 3. PHP依存パッケージのインストール
+### 4. PHP依存パッケージのインストール
 
 開発環境：
 
@@ -72,53 +76,33 @@ docker compose exec app composer install
 docker compose exec app composer install --no-dev --optimize-autoloader
 ```
 
-### 4. アプリケーションキーの生成
-
-初回構築時のみ実行する。
+### 5. アプリケーションキーの生成
 
 ```bash
-docker compose exec app php artisan key:generate
+docker compose exec app php artisan key:generate --force
 docker compose up -d --force-recreate
 ```
 
-### 5. 書き込み権限の設定
+※ 初回構築時のみ実行する。
+
+### 6. 書き込み権限の設定
 
 ```bash
 docker compose exec app chown -R www-data:www-data storage bootstrap/cache
 docker compose exec app chmod -R ug+rwX storage bootstrap/cache
 ```
 
-### 6. フロントエンドのビルド
+### 7. フロントエンドのビルド
 
 ```bash
 docker compose exec app npm ci
 docker compose exec app npm run build
 ```
 
-※ package-lock.jsonが存在しない場合は、npm ciの代わりにnpm installを実行する。
-
-### 7. データベースの初期化（任意）
-
-データベースを使用する場合のみ実行する。
-
-開発環境：
+### 8. データベースの初期化
 
 ```bash
-docker compose exec app php artisan migrate
-```
-
-本番環境：
-
-```bash
-docker compose exec app php artisan migrate --force
-```
-
-### 8. ストレージリンクの作成（任意）
-
-公開ストレージを使用する場合のみ実行する。
-
-```bash
-docker compose exec app php artisan storage:link
+docker compose exec app php artisan migrate --seed --force
 ```
 
 ### 9. アプリケーションの最適化（本番環境のみ）
@@ -129,7 +113,8 @@ docker compose exec --user www-data app php artisan optimize
 
 ### 10. 動作確認
 
-ブラウザから `.env` の `APP_URL` に設定したURLへアクセスする。
+ブラウザから `APP_URL` に設定したURLへアクセスし、
+初期管理者アカウントでログインする。
 
 ## 起動・停止
 

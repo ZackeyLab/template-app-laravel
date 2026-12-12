@@ -2,6 +2,17 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// 公開ルート（誰でもアクセス可能）
+Route::middleware('web')->group(function () {
+    //
+});
+
+// ゲスト専用ルート（未認証のみ）
+Route::middleware('guest')->group(function () {
+    //
+});
+
+// 認証済みルート
+Route::middleware('auth')->group(function () {
+    Route::view('/', 'home')->name('home');
 });
